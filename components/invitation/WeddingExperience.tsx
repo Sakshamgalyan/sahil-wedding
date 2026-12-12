@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { PageTransition } from "@/components/animations/PageTransition";
 import { OpeningAnimation } from "@/components/invitation/OpeningAnimation";
 import { WeddingHero } from "@/components/invitation/WeddingHero";
@@ -10,126 +10,86 @@ import { WeddingTimeline } from "@/components/invitation/WeddingTimeline";
 import { PhotoGallery } from "@/components/invitation/PhotoGallery";
 import { VenueSection } from "@/components/invitation/VenueSection";
 import { RSVPForm } from "@/components/invitation/RSVPForm";
-import { MusicPlayer } from "@/components/invitation/MusicPlayer";
 import { FloatingNav } from "@/components/invitation/FloatingNav";
 import { WeddingFooter } from "@/components/invitation/WeddingFooter";
 import { weddingAudio } from "@/lib/audio";
 
-const MUSIC_PREF_KEY = "sahil_mudra_music_pref";
-
 export function WeddingExperience() {
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
-  // Music is ON by default at start; tracks active playback vs user mute cleanly
-  const [isMusicPlaying, setIsMusicPlaying] = useState(true);
-  const [volume, setVolume] = useState(0.35);
-  const userMutedRef = useRef(false);
 
-  // Start music automatically on mount when browser permits autoplay,
-  // and unlock immediately on the first user gesture anywhere on the page.
+  // Music is always ON at full volume (1.0) while the user is on this tab,
+  // and automatically stops whenever the user switches tabs or leaves the page.
   useEffect(() => {
     let cancelled = false;
+    weddingAudio.setVolume(1.0);
 
-    const cleanupListeners = () => {
-      window.removeEventListener("pointerdown", handleFirstInteraction);
-      window.removeEventListener("touchend", handleFirstInteraction);
-      window.removeEventListener("click", handleFirstInteraction);
-      window.removeEventListener("keydown", handleFirstInteraction);
+    const cleanupGestureListeners = () => {
+      window.removeEventListener("pointerdown", handleInteraction);
+      window.removeEventListener("touchend", handleInteraction);
+      window.removeEventListener("click", handleInteraction);
+      window.removeEventListener("keydown", handleInteraction);
     };
 
-    const tryStartAudio = (fromGesture: boolean) => {
-      if (userMutedRef.current || weddingAudio.getIsPlaying()) {
-        if (weddingAudio.getIsPlaying()) cleanupListeners();
+    const tryStartIfVisible = (fromGesture: boolean) => {
+      if (cancelled || document.hidden || weddingAudio.getIsPlaying()) {
+        if (weddingAudio.getIsPlaying()) cleanupGestureListeners();
         return;
       }
       void weddingAudio.start(fromGesture).then((started) => {
         if (!cancelled && started) {
-          setIsMusicPlaying(true);
-          cleanupListeners();
+          cleanupGestureListeners();
         }
       });
     };
 
-    const handleFirstInteraction = (event: Event) => {
-      const target = event.target as HTMLElement | null;
-      if (target?.closest?.('[data-music-toggle="true"]')) {
-        return;
-      }
-      tryStartAudio(true);
+    const handleInteraction = () => {
+      tryStartIfVisible(true);
     };
 
-    try {
-      const savedPref = sessionStorage.getItem(MUSIC_PREF_KEY);
-      if (savedPref === "muted") {
-        userMutedRef.current = true;
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        weddingAudio.stop();
+      } else {
+        tryStartIfVisible(true);
       }
-      const savedVol = sessionStorage.getItem(`${MUSIC_PREF_KEY}_vol`);
-      if (savedVol) {
-        const parsed = Number(savedVol);
-        if (!Number.isNaN(parsed)) {
-          weddingAudio.setVolume(parsed);
-          window.setTimeout(() => {
-            if (!cancelled) setVolume(parsed);
-          }, 0);
-        }
+    };
+
+    const handlePageHide = () => {
+      weddingAudio.stop();
+    };
+
+    const handlePageShow = () => {
+      if (!document.hidden) {
+        tryStartIfVisible(true);
       }
-    } catch {
-      // Ignore storage errors
+    };
+
+    // Attempt immediate playback on start if tab is visible
+    if (!document.hidden) {
+      tryStartIfVisible(false);
     }
 
-    // Attempt immediate autoplay on start
-    tryStartAudio(false);
-
-    window.addEventListener("pointerdown", handleFirstInteraction, { passive: true });
-    window.addEventListener("touchend", handleFirstInteraction, { passive: true });
-    window.addEventListener("click", handleFirstInteraction, { passive: true });
-    window.addEventListener("keydown", handleFirstInteraction, { passive: true });
+    window.addEventListener("pointerdown", handleInteraction, { passive: true });
+    window.addEventListener("touchend", handleInteraction, { passive: true });
+    window.addEventListener("click", handleInteraction, { passive: true });
+    window.addEventListener("keydown", handleInteraction, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("pageshow", handlePageShow);
 
     return () => {
       cancelled = true;
-      cleanupListeners();
+      cleanupGestureListeners();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("pageshow", handlePageShow);
       weddingAudio.stop();
     };
   }, []);
 
-  const handleToggleMusic = useCallback(async () => {
-    if (weddingAudio.getIsPlaying()) {
-      userMutedRef.current = true;
-      weddingAudio.stop();
-      setIsMusicPlaying(false);
-      try {
-        sessionStorage.setItem(MUSIC_PREF_KEY, "muted");
-      } catch {
-        // Ignore
-      }
-    } else {
-      userMutedRef.current = false;
-      const started = await weddingAudio.start(true);
-      setIsMusicPlaying(started);
-      try {
-        sessionStorage.setItem(MUSIC_PREF_KEY, started ? "playing" : "muted");
-      } catch {
-        // Ignore
-      }
-    }
-  }, []);
-
   const handleStartOnOpen = useCallback(() => {
-    if (!userMutedRef.current && !weddingAudio.getIsPlaying()) {
-      void weddingAudio.start(true).then((started) => {
-        if (started) {
-          setIsMusicPlaying(true);
-        }
-      });
-    }
-  }, []);
-
-  const handleVolumeChange = useCallback((nextVolume: number) => {
-    setVolume(nextVolume);
-    weddingAudio.setVolume(nextVolume);
-    try {
-      sessionStorage.setItem(`${MUSIC_PREF_KEY}_vol`, String(nextVolume));
-    } catch {
-      // Ignore
+    if (!document.hidden && !weddingAudio.getIsPlaying()) {
+      void weddingAudio.start(true);
     }
   }, []);
 
@@ -139,8 +99,6 @@ export function WeddingExperience() {
         <OpeningAnimation
           onBeforeOpen={handleStartOnOpen}
           onOpened={() => setEnvelopeOpened(true)}
-          isMusicPlaying={isMusicPlaying}
-          onToggleMusic={handleToggleMusic}
         />
       )}
 
@@ -160,15 +118,6 @@ export function WeddingExperience() {
         <RSVPForm />
         <WeddingFooter />
       </main>
-
-      {envelopeOpened && (
-        <MusicPlayer
-          isPlaying={isMusicPlaying}
-          volume={volume}
-          onToggle={handleToggleMusic}
-          onVolumeChange={handleVolumeChange}
-        />
-      )}
     </PageTransition>
   );
 }

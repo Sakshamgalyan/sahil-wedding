@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Volume2, VolumeX, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { weddingConfig } from "@/config/wedding";
 import {
   CornerOrnament,
@@ -16,8 +16,6 @@ interface InvitationEnvelopeProps {
   cardRef: React.RefObject<HTMLDivElement | null>;
   onOpen: () => void;
   isOpening: boolean;
-  isMusicPlaying: boolean;
-  onToggleMusic: () => void;
 }
 
 export function InvitationEnvelope({
@@ -27,36 +25,14 @@ export function InvitationEnvelope({
   cardRef,
   onOpen,
   isOpening,
-  isMusicPlaying,
-  onToggleMusic,
 }: InvitationEnvelopeProps) {
   return (
     <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between px-4 py-6 sm:px-6 sm:py-10">
-      {/* Top Bar: Divine Invocation + Music Toggle */}
-      <div className="z-20 flex w-full max-w-2xl items-center justify-between gap-4">
+      {/* Top Bar: Divine Invocation */}
+      <div className="z-20 flex w-full max-w-2xl items-center justify-center">
         <p className="font-devanagari text-xs font-semibold tracking-wide text-gold-bright sm:text-sm">
           {weddingConfig.invocations.ganeshMantra}
         </p>
-
-        <button
-          type="button"
-          data-music-toggle="true"
-          onClick={onToggleMusic}
-          aria-label={isMusicPlaying ? "Mute background music" : "Play background music"}
-          className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-maroon-deep/80 px-3.5 py-1.5 font-serif text-xs text-ivory backdrop-blur-sm transition-colors hover:border-gold hover:bg-maroon-deep"
-        >
-          {isMusicPlaying ? (
-            <>
-              <Volume2 className="h-3.5 w-3.5 text-gold-bright" aria-hidden="true" />
-              <span>Music On</span>
-            </>
-          ) : (
-            <>
-              <VolumeX className="h-3.5 w-3.5 text-gold-bright/80" aria-hidden="true" />
-              <span>Play Music</span>
-            </>
-          )}
-        </button>
       </div>
 
       {/* Center Interactive 3D Envelope */}

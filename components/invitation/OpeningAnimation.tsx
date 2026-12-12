@@ -10,15 +10,11 @@ import { weddingAudio } from "@/lib/audio";
 interface OpeningAnimationProps {
   onBeforeOpen?: () => void;
   onOpened: () => void;
-  isMusicPlaying: boolean;
-  onToggleMusic: () => void;
 }
 
 export function OpeningAnimation({
   onBeforeOpen,
   onOpened,
-  isMusicPlaying,
-  onToggleMusic,
 }: OpeningAnimationProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const envelopeRef = useRef<HTMLDivElement>(null);
@@ -147,8 +143,6 @@ export function OpeningAnimation({
         cardRef={cardRef}
         onOpen={handleOpen}
         isOpening={isOpening}
-        isMusicPlaying={isMusicPlaying}
-        onToggleMusic={onToggleMusic}
       />
     </div>
   );

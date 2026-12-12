@@ -15,7 +15,7 @@ class WeddingAudioEngine {
   private htmlAudio: HTMLAudioElement | null = null;
   private isRunning = false;
   private startPromise: Promise<boolean> | null = null;
-  private volume = 0.35;
+  private volume = 1.0;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -41,7 +41,7 @@ class WeddingAudioEngine {
     }
     if (this.masterGain && this.ctx && this.isRunning) {
       this.masterGain.gain.setTargetAtTime(
-        this.volume * 0.16,
+        this.volume * 0.32,
         this.ctx.currentTime,
         0.15
       );
@@ -76,7 +76,7 @@ class WeddingAudioEngine {
 
       gain.gain.setValueAtTime(0.0001, now + idx * 0.085);
       gain.gain.exponentialRampToValueAtTime(
-        0.055 * Math.max(0.25, this.volume),
+        0.11 * Math.max(0.25, this.volume),
         now + idx * 0.085 + 0.04
       );
       gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.085 + 1.5);
@@ -105,7 +105,7 @@ class WeddingAudioEngine {
     filter.frequency.setValueAtTime(1400, now);
     filter.frequency.exponentialRampToValueAtTime(480, now + 2.2);
 
-    const peak = Math.max(0.005, 0.038 * this.volume);
+    const peak = Math.max(0.01, 0.095 * this.volume);
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(peak, now + 0.04);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
@@ -198,7 +198,7 @@ class WeddingAudioEngine {
     });
 
     this.masterGain.gain.setTargetAtTime(
-      this.volume * 0.16,
+      this.volume * 0.32,
       ctx.currentTime,
       0.7
     );
