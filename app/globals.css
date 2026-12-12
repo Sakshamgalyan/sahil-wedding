@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --ivory: #fcf8ee;
+  --ivory-deep: #f5eddb;
+  --parchment: #ede0c5;
+  --maroon: #72191c;
+  --maroon-deep: #4e0f11;
+  --maroon-soft: #8d292d;
+  --gold: #c29b4e;
+  --gold-bright: #dfc07c;
+  --gold-deep: #97742f;
+  --ink: #3d1214;
+  --muted: #6c4345;
+}
+
+@theme inline {
+  --color-ivory: var(--ivory);
+  --color-ivory-deep: var(--ivory-deep);
+  --color-parchment: var(--parchment);
+  --color-maroon: var(--maroon);
+  --color-maroon-deep: var(--maroon-deep);
+  --color-maroon-soft: var(--maroon-soft);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-gold-deep: var(--gold-deep);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+
+  --font-display: var(--font-cormorant), "Georgia", serif;
+  --font-serif: var(--font-lora), "Georgia", serif;
+  --font-devanagari: var(--font-devanagari), serif;
+  --font-caps: var(--font-cinzel), serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--ivory);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle handmade wedding paper grain using CSS gradients (zero external images) */
+.paper-texture {
+  background-color: var(--ivory);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(194, 155, 78, 0.06) 0%, transparent 48%),
+    radial-gradient(circle at 80% 75%, rgba(114, 25, 28, 0.04) 0%, transparent 52%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(151, 116, 47, 0.015) 0px,
+      rgba(151, 116, 47, 0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+.royal-card-shadow {
+  box-shadow:
+    0 24px 60px -18px rgba(78, 15, 17, 0.14),
+    0 6px 20px -6px rgba(151, 116, 47, 0.12),
+    inset 0 0 0 1px rgba(194, 155, 78, 0.35);
+}
+
+/* Custom subtle gold selection */
+::selection {
+  background-color: rgba(114, 25, 28, 0.16);
+  color: var(--maroon-deep);
+}
+
+/* Accessible focus outline */
+:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 3px;
+}
+
+/* 3D envelope helpers */
+.perspective-1600 {
+  perspective: 1600px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
