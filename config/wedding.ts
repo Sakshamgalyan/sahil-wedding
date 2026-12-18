@@ -136,6 +136,8 @@ export const weddingConfig = {
       venueName: "Godwal Residence",
       venueAddress: "H. No. 210, Sector-6, Bahadurgarh-124507 (HR.)",
       city: "Bahadurgarh (HR.)",
+      ceremonyNote:
+        "Auspicious morning turmeric blessings and traditional henna ceremony celebrating joy and prosperity with family and close friends.",
     },
     {
       id: "bhat-chak",
@@ -150,6 +152,8 @@ export const weddingConfig = {
       venueName: "Godwal Residence",
       venueAddress: "H. No. 210, Sector-6, Bahadurgarh-124507 (HR.)",
       city: "Bahadurgarh (HR.)",
+      ceremonyNote:
+        "Sacred maternal family welcome (Bhat) and traditional potter's wheel ritual (Chak Puja) seeking divine blessings before the wedding procession.",
     },
     {
       id: "ghudchadi",
@@ -164,6 +168,8 @@ export const weddingConfig = {
       venueName: "Godwal Residence",
       venueAddress: "H. No. 210, Sector-6, Bahadurgarh-124507 (HR.)",
       city: "Bahadurgarh (HR.)",
+      ceremonyNote:
+        "Traditional ceremonial mounting of the groom accompanied by joyful folk songs, family rituals, and auspicious blessings.",
     },
     {
       id: "reception",
@@ -180,6 +186,8 @@ export const weddingConfig = {
         "Sector-6, Opp. Shopping Complex, Near Brigadier Metro Station, Bahadurgarh (HR.)",
       city: "Bahadurgarh (HR.)",
       landmark: "In Front of Metro Pillar No. 900-901",
+      ceremonyNote:
+        "Khushiyon Ke Pal — Grand evening celebration and dinner reception welcoming Mudra into the Godwal family.",
     },
   ] satisfies WeddingEvent[],
 

@@ -16,10 +16,11 @@ The RSVP form submits to `POST /api/rsvp` (`app/api/rsvp/route.ts`), which inclu
 - **Zod validation** (`lib/validations.ts`)
 - **Honeypot spam protection** & **per-IP rate limiting**
 - **Duplicate guest submission checks**
+- **PDF Invitation Download**: Guests can download a formatted 3-page A5 invitation (`Sahil-Weds-Mudra-Invitation.pdf`) generated client-side in [`lib/pdf.ts`](./lib/pdf.ts).
 - **Persistence**:
   1. If `RSVP_WEBHOOK_URL` (and optional `RSVP_WEBHOOK_SECRET`) is configured in `.env.local`, submissions are forwarded via authenticated `POST` to your database/webhook service.
   2. Otherwise, in Node.js server environments with a writable filesystem, submissions are persisted to `.data/rsvps.json`.
-  3. On read-only serverless deployments without `RSVP_WEBHOOK_URL`, the endpoint returns `503` with clear instructions instead of faking a confirmation.
+  3. If persistent storage isn't available in the deployment environment, the UI seamlessly offers one-tap WhatsApp & phone confirmation directly to the Godwal Family without displaying technical errors or faking saved confirmations.
 
 ## Verification & Running Locally
 

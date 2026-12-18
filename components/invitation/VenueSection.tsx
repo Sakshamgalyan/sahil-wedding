@@ -79,9 +79,14 @@ export function VenueSection() {
                       className="mt-0.5 h-4 w-4 shrink-0 text-gold-deep"
                       aria-hidden="true"
                     />
-                    <p className="font-medium text-maroon-soft">
-                      {weddingConfig.mainCelebration.venue.landmark}
-                    </p>
+                    <div>
+                      <p className="font-medium text-maroon-soft">
+                        {weddingConfig.mainCelebration.venue.landmark}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted">
+                        Opposite Shopping Complex, Sector-6 &bull; Near Brigadier Metro Station
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex items-start gap-3">

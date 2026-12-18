@@ -1,15 +1,20 @@
 "use client";
 
 import React from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, RotateCcw } from "lucide-react";
 import { weddingConfig } from "@/config/wedding";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { SectionDivider } from "@/components/common/SectionDivider";
 import { CalendarButton } from "@/components/common/CalendarButton";
 import { GoogleMapsButton } from "@/components/common/GoogleMapsButton";
+import { DownloadPdfButton } from "@/components/common/DownloadPdfButton";
 import { SwastikaMotif } from "@/components/common/Motifs";
 
-export function WeddingFooter() {
+interface WeddingFooterProps {
+  onReplayEnvelope?: () => void;
+}
+
+export function WeddingFooter({ onReplayEnvelope }: WeddingFooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -60,6 +65,7 @@ export function WeddingFooter() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <DownloadPdfButton variant="gold" />
             <CalendarButton
               event={{
                 id: receptionEvent.id,
@@ -88,9 +94,19 @@ export function WeddingFooter() {
               <ArrowUp className="h-4 w-4" aria-hidden="true" />
               <span>Return to Top</span>
             </button>
+            {onReplayEnvelope && (
+              <button
+                type="button"
+                onClick={onReplayEnvelope}
+                className="inline-flex items-center gap-2 rounded-full border border-gold/45 bg-transparent px-4 py-2.5 font-serif text-xs font-medium text-gold-bright transition-colors hover:border-gold hover:bg-gold/15 sm:text-sm"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Replay Envelope</span>
+              </button>
+            )}
           </div>
 
-          <p className="mt-10 font-serif text-[11px] text-ivory/60">
+          <p className="mt-10 font-serif text-[11px] text-ivory/65">
             Contacts: {weddingConfig.hosts.phoneNumbers.join(" • ")}
           </p>
         </ScrollReveal>

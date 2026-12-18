@@ -4,7 +4,15 @@ import React, { useState, useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import { CheckCircle2, AlertCircle, Loader2, HeartHandshake, Phone } from "lucide-react";
+import {
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  HeartHandshake,
+  Phone,
+  MessageCircle,
+  ArrowLeft,
+} from "lucide-react";
 import { weddingConfig } from "@/config/wedding";
 import { rsvpSchema, type RsvpFormValues } from "@/lib/validations";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
@@ -23,11 +31,35 @@ interface SavedConfirmation {
 
 const SESSION_KEY = "sahil_mudra_rsvp_submitted_v1";
 
+function buildWhatsAppRsvpUrl(values: RsvpFormValues): string {
+  const primaryNumber = weddingConfig.hosts.phoneNumbers[0];
+  const attendanceLine =
+    values.attendance === "accept"
+      ? `Joyfully Accepting (${values.attendeesCount} ${
+          values.attendeesCount === 1 ? "Guest" : "Guests"
+        })`
+      : "Regretfully Unable to Attend (Sending Warmest Blessings)";
+
+  const lines = [
+    `Namaste! R.S.V.P. for ${weddingConfig.couple.groom.name} & ${weddingConfig.couple.bride.name}'s ${weddingConfig.mainCelebration.title}:`,
+    `Name: ${values.guestName.trim()}`,
+    `Response: ${attendanceLine}`,
+    values.phone?.trim() ? `Contact: ${values.phone.trim()}` : null,
+    values.message?.trim() ? `Message: ${values.message.trim()}` : null,
+  ].filter(Boolean);
+
+  return `https://wa.me/91${primaryNumber}?text=${encodeURIComponent(
+    lines.join("\n")
+  )}`;
+}
+
 export function RSVPForm() {
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [guestNotice, setGuestNotice] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<SavedConfirmation | null>(
     null
   );
+  const [directContactDraft, setDirectContactDraft] =
+    useState<RsvpFormValues | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -66,7 +98,9 @@ export function RSVPForm() {
   const attendanceValue = useWatch({ control, name: "attendance" });
 
   const onSubmit = async (values: RsvpFormValues) => {
-    setServerError(null);
+    setGuestNotice(null);
+    setDirectContactDraft(null);
+
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
@@ -74,26 +108,32 @@ export function RSVPForm() {
         body: JSON.stringify(values),
       });
 
-      const data = await res.json();
-      if (!res.ok || !data?.saved) {
-        setServerError(
-          data?.error ??
-            "We could not record your RSVP right now. Please reach out to the family by phone."
-        );
+      const data = await res.json().catch(() => null);
+
+      if (res.ok && data?.saved) {
+        const savedRecord = data.rsvp as SavedConfirmation;
+        setConfirmation(savedRecord);
+        try {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(savedRecord));
+        } catch {
+          // Ignore storage errors
+        }
         return;
       }
 
-      const savedRecord = data.rsvp as SavedConfirmation;
-      setConfirmation(savedRecord);
-      try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(savedRecord));
-      } catch {
-        // Ignore storage errors
+      // Show polite validation / duplicate / rate-limit guidance to guests
+      if (
+        (res.status === 400 || res.status === 409 || res.status === 429) &&
+        typeof data?.error === "string"
+      ) {
+        setGuestNotice(data.error);
+        return;
       }
+
+      // Never show technical/storage errors to guests — offer direct WhatsApp & phone confirmation
+      setDirectContactDraft(values);
     } catch {
-      setServerError(
-        "Network error while submitting your RSVP. Please try again or contact the family directly."
-      );
+      setDirectContactDraft(values);
     }
   };
 
@@ -149,8 +189,60 @@ export function RSVPForm() {
                   .
                 </p>
                 <p className="mt-3 font-serif text-xs text-muted">
-                  Reference ID: <span className="font-mono">{confirmation.id.slice(0, 8)}</span>
+                  Reference ID:{" "}
+                  <span className="font-mono">{confirmation.id.slice(0, 8)}</span>
                 </p>
+              </motion.div>
+            ) : directContactDraft ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, ease: LUXURY_EASE }}
+                className="rounded-2xl border border-gold/75 bg-ivory-deep/65 p-6 text-center sm:p-8"
+              >
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold bg-ivory text-maroon shadow-sm">
+                  <HeartHandshake className="h-7 w-7" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 font-display text-3xl font-semibold italic text-maroon">
+                  Share Your RSVP With the Family
+                </h3>
+                <p className="mx-auto mt-2 max-w-md font-serif text-xs leading-relaxed text-ink/90 sm:text-sm">
+                  Thank you,{" "}
+                  <span className="font-semibold text-maroon">
+                    {directContactDraft.guestName}
+                  </span>
+                  ! Tap below to send your response directly to{" "}
+                  {weddingConfig.hosts.primaryHost} &amp; the Godwal Family.
+                </p>
+
+                <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                  <a
+                    href={buildWhatsAppRsvpUrl(directContactDraft)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-maroon px-6 py-3 font-serif text-sm font-medium text-ivory shadow-sm transition-colors hover:bg-maroon-deep sm:w-auto"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>Send via WhatsApp</span>
+                  </a>
+
+                  <a
+                    href={`tel:+91${weddingConfig.hosts.phoneNumbers[0]}`}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-maroon/40 bg-ivory px-6 py-3 font-serif text-sm font-medium text-maroon transition-colors hover:border-maroon hover:bg-ivory-deep sm:w-auto"
+                  >
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    <span>Call {weddingConfig.hosts.phoneNumbers[0]}</span>
+                  </a>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setDirectContactDraft(null)}
+                  className="mt-5 inline-flex items-center gap-1.5 font-serif text-xs text-muted transition-colors hover:text-maroon"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Edit Details</span>
+                </button>
               </motion.div>
             ) : (
               <form
@@ -300,13 +392,13 @@ export function RSVPForm() {
                   )}
                 </div>
 
-                {serverError && (
+                {guestNotice && (
                   <div
                     role="alert"
                     className="flex items-start gap-2.5 rounded-xl border border-maroon/40 bg-maroon/8 p-3.5 font-serif text-xs text-maroon sm:text-sm"
                   >
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{serverError}</span>
+                    <span>{guestNotice}</span>
                   </div>
                 )}
 
@@ -321,7 +413,7 @@ export function RSVPForm() {
                     {isSubmitting ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        <span>Recording Response...</span>
+                        <span>Confirming...</span>
                       </>
                     ) : (
                       <>
@@ -336,7 +428,7 @@ export function RSVPForm() {
 
             {/* Direct Phone RSVP fallback */}
             <div className="mt-7 border-t border-gold/40 pt-5 text-center font-serif text-xs text-muted">
-              <p className="inline-flex items-center gap-1.5">
+              <p className="inline-flex flex-wrap items-center justify-center gap-1.5">
                 <Phone className="h-3.5 w-3.5 text-maroon" aria-hidden="true" />
                 <span>
                   Or RSVP directly with Godwal Family:{" "}

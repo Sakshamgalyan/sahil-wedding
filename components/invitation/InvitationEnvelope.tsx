@@ -1,11 +1,13 @@
 "use client";
 
 import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { weddingConfig } from "@/config/wedding";
 import {
   CornerOrnament,
   GaneshaEmblem,
+  SwastikaMotif,
   WaxSealMonogram,
 } from "@/components/common/Motifs";
 
@@ -13,7 +15,9 @@ interface InvitationEnvelopeProps {
   envelopeRef: React.RefObject<HTMLDivElement | null>;
   flapRef: React.RefObject<HTMLDivElement | null>;
   sealRef: React.RefObject<HTMLButtonElement | null>;
+  sealRingRef: React.RefObject<HTMLSpanElement | null>;
   cardRef: React.RefObject<HTMLDivElement | null>;
+  pocketRef: React.RefObject<HTMLDivElement | null>;
   onOpen: () => void;
   isOpening: boolean;
 }
@@ -22,16 +26,27 @@ export function InvitationEnvelope({
   envelopeRef,
   flapRef,
   sealRef,
+  sealRingRef,
   cardRef,
+  pocketRef,
   onOpen,
   isOpening,
 }: InvitationEnvelopeProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between px-4 py-6 sm:px-6 sm:py-10">
       {/* Top Bar: Divine Invocation */}
-      <div className="z-20 flex w-full max-w-2xl items-center justify-center">
-        <p className="font-devanagari text-xs font-semibold tracking-wide text-gold-bright sm:text-sm">
-          {weddingConfig.invocations.ganeshMantra}
+      <div className="z-20 flex w-full max-w-2xl flex-col items-center gap-1 text-center">
+        <div className="flex items-center gap-2 text-gold-bright">
+          <SwastikaMotif className="h-3.5 w-3.5" />
+          <p className="font-devanagari text-xs font-semibold tracking-wide sm:text-sm">
+            {weddingConfig.invocations.ganeshMantra}
+          </p>
+          <SwastikaMotif className="h-3.5 w-3.5" />
+        </div>
+        <p className="font-devanagari text-[11px] text-ivory/75">
+          {weddingConfig.invocations.radhaSoami}
         </p>
       </div>
 
@@ -40,17 +55,14 @@ export function InvitationEnvelope({
         {/* Warm candlelight radial aura */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-10 rounded-full bg-[radial-gradient(circle,_rgba(223,192,124,0.2)_0%,_transparent_68%)]"
+          className="pointer-events-none absolute -inset-12 rounded-full bg-[radial-gradient(circle,_rgba(223,192,124,0.26)_0%,_transparent_68%)]"
         />
 
         <p className="relative mb-5 text-center font-caps text-[11px] tracking-[0.32em] text-gold-bright uppercase sm:text-xs">
           You Are Cordially Invited
         </p>
 
-        <div
-          ref={envelopeRef}
-          className="perspective-1600 relative w-full"
-        >
+        <div ref={envelopeRef} className="perspective-1600 relative w-full">
           {/* Envelope outer silhouette */}
           <div className="relative mx-auto aspect-[4/3] w-full rounded-[22px] border border-gold/65 bg-[#5E1316] shadow-[0_32px_70px_-15px_rgba(24,4,5,0.75)]">
             {/* Ornamental gold perimeter inside envelope */}
@@ -65,10 +77,10 @@ export function InvitationEnvelope({
             {/* Sliding Inner Invitation Card */}
             <div
               ref={cardRef}
-              className="absolute inset-x-4 top-4 bottom-4 z-10 flex flex-col items-center justify-center rounded-[14px] border-2 border-maroon bg-ivory px-4 py-4 text-center shadow-lg sm:inset-x-6 sm:top-5 sm:bottom-5"
+              className="paper-texture absolute inset-x-4 top-4 bottom-4 z-10 flex flex-col items-center justify-center rounded-[14px] border-2 border-maroon bg-ivory px-4 py-4 text-center shadow-xl sm:inset-x-6 sm:top-5 sm:bottom-5"
             >
               <div className="flex h-full w-full flex-col items-center justify-center rounded-[10px] border border-gold/80 px-3 py-3">
-                <GaneshaEmblem className="mb-1 h-16 w-14 opacity-90 sm:h-20 sm:w-16" />
+                <GaneshaEmblem className="mb-1 h-16 w-14 opacity-95 sm:h-20 sm:w-16" />
                 <p className="font-caps text-[9px] tracking-[0.26em] text-gold-deep uppercase sm:text-[10px]">
                   {weddingConfig.mainCelebration.title}
                 </p>
@@ -89,10 +101,10 @@ export function InvitationEnvelope({
 
             {/* Envelope Pocket Front Triangles */}
             <div
+              ref={pocketRef}
               className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[22px]"
               aria-hidden="true"
             >
-              {/* Left pocket fold */}
               <div
                 className="absolute inset-0 bg-[#6B171A]"
                 style={{
@@ -100,21 +112,18 @@ export function InvitationEnvelope({
                   boxShadow: "inset 0 0 24px rgba(0,0,0,0.22)",
                 }}
               />
-              {/* Right pocket fold */}
               <div
                 className="absolute inset-0 bg-[#651518]"
                 style={{
                   clipPath: "polygon(100% 0, 48% 54%, 100% 100%)",
                 }}
               />
-              {/* Bottom pocket fold */}
               <div
                 className="absolute inset-0 border-t border-gold/40 bg-[#72191C]"
                 style={{
                   clipPath: "polygon(0 100%, 50% 48%, 100% 100%)",
                 }}
               />
-              {/* Subtle gold V seam */}
               <svg
                 viewBox="0 0 400 300"
                 preserveAspectRatio="none"
@@ -159,6 +168,13 @@ export function InvitationEnvelope({
               </div>
             </div>
 
+            {/* Expanding Golden Halo Ring on Seal Break */}
+            <span
+              ref={sealRingRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[50%] left-1/2 z-35 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold-bright/80 opacity-0"
+            />
+
             {/* Interactive Wax Seal in the Center */}
             <button
               ref={sealRef}
@@ -168,6 +184,14 @@ export function InvitationEnvelope({
               aria-label="Break wax seal and open wedding invitation"
               className="group absolute top-[50%] left-1/2 z-40 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full transition-transform duration-300 hover:scale-105 focus-visible:ring-2 focus-visible:ring-gold-bright disabled:cursor-default"
             >
+              {!prefersReducedMotion && !isOpening && (
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ scale: [1, 1.18, 1], opacity: [0.45, 0.1, 0.45] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                  className="pointer-events-none absolute inset-0 rounded-full border border-gold-bright/70"
+                />
+              )}
               <WaxSealMonogram
                 initials={weddingConfig.monogram.initials}
                 className="h-20 w-20 drop-shadow-[0_10px_20px_rgba(15,3,4,0.55)] sm:h-24 sm:w-24"
@@ -182,20 +206,20 @@ export function InvitationEnvelope({
             type="button"
             onClick={onOpen}
             disabled={isOpening}
-            className="inline-flex items-center gap-2.5 rounded-full border border-gold-bright/80 bg-ivory px-7 py-3 font-serif text-sm font-semibold tracking-wider text-maroon shadow-[0_12px_28px_-6px_rgba(0,0,0,0.45)] transition-all duration-300 hover:bg-gold-bright hover:text-maroon-deep active:scale-[0.98] disabled:opacity-60 sm:px-8 sm:py-3.5 sm:text-base"
+            className="inline-flex items-center gap-2.5 rounded-full border border-gold-bright/80 bg-ivory px-7 py-3 font-serif text-sm font-semibold tracking-wider text-maroon shadow-[0_12px_28px_-6px_rgba(0,0,0,0.45)] transition-all duration-300 hover:bg-gold-bright hover:text-maroon-deep active:scale-[0.98] disabled:opacity-70 sm:px-8 sm:py-3.5 sm:text-base"
           >
             <Sparkles className="h-4 w-4 text-gold-deep" aria-hidden="true" />
             <span>{isOpening ? "Opening Invitation..." : "Open Invitation"}</span>
           </button>
 
-          <p className="font-serif text-xs text-ivory/75">
+          <p className="font-serif text-xs text-ivory/80">
             {weddingConfig.hosts.grandparents} &amp; {weddingConfig.hosts.familyName}
           </p>
         </div>
       </div>
 
       {/* Bottom footer hint */}
-      <p className="z-20 text-center font-serif text-[11px] tracking-widest text-gold-bright/75 uppercase">
+      <p className="z-20 text-center font-serif text-[11px] tracking-widest text-gold-bright/80 uppercase">
         {weddingConfig.mainCelebration.dateDisplay} &bull; Bahadurgarh
       </p>
     </div>

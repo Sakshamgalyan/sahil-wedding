@@ -106,7 +106,7 @@ export function WeddingEventCard({ event, index }: WeddingEventCardProps) {
         <span className="h-2 w-2 rounded-full bg-maroon" />
       </span>
 
-      <div className="w-full rounded-[22px] border border-maroon/30 bg-ivory p-2 shadow-[0_18px_40px_-18px_rgba(78,15,17,0.16)] transition-shadow duration-300 hover:shadow-[0_24px_50px_-18px_rgba(78,15,17,0.22)]">
+      <div className="w-full rounded-[22px] border border-maroon/30 bg-ivory p-2 shadow-[0_18px_40px_-18px_rgba(78,15,17,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:border-maroon/55 hover:shadow-[0_24px_50px_-18px_rgba(78,15,17,0.22)]">
         <div className="flex h-full flex-col justify-between rounded-[16px] border border-gold/75 bg-ivory/95 p-5 sm:p-6">
           <div>
             {/* Header */}
@@ -129,6 +129,12 @@ export function WeddingEventCard({ event, index }: WeddingEventCardProps) {
                 <CeremonyIcon category={event.category} />
               </div>
             </div>
+
+            {event.ceremonyNote && (
+              <p className="mt-3 font-serif text-xs leading-relaxed text-muted sm:text-[13px]">
+                {event.ceremonyNote}
+              </p>
+            )}
 
             {/* Date, Time & Venue */}
             <div className="mt-5 space-y-2.5 border-t border-gold/40 pt-4 font-serif text-xs text-ink/90 sm:text-sm">

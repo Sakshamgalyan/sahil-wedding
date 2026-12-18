@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "Too many RSVP attempts from this network. Please wait a few minutes or contact the family by phone.",
+          "Please wait a few moments before submitting again, or confirm directly with the family by phone.",
       },
       { status: 429 }
     );
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     body = await req.json();
   } catch {
     return NextResponse.json(
-      { error: "Invalid request payload." },
+      { error: "Please check your RSVP details and try again." },
       { status: 400 }
     );
   }
@@ -150,10 +150,11 @@ export async function POST(req: NextRequest) {
       }
 
       if (!upstream.ok) {
+        console.error("[rsvp] Upstream webhook returned non-OK status:", upstream.status);
         return NextResponse.json(
           {
-            error:
-              "Unable to save your RSVP to the configured backend at the moment. Please try again or call the family directly.",
+            saved: false,
+            fallback: "direct-contact",
           },
           { status: 502 }
         );
@@ -162,7 +163,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           saved: true,
-          storage: "webhook",
           rsvp: {
             id: record.id,
             guestName: record.guestName,
@@ -173,11 +173,12 @@ export async function POST(req: NextRequest) {
         },
         { status: 201 }
       );
-    } catch {
+    } catch (err) {
+      console.error("[rsvp] Upstream webhook unreachable:", err);
       return NextResponse.json(
         {
-          error:
-            "RSVP storage backend is temporarily unreachable. Please contact the family by phone.",
+          saved: false,
+          fallback: "direct-contact",
         },
         { status: 503 }
       );
@@ -195,7 +196,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "An RSVP with this name has already been received. Please call the family if you need to update your guest count.",
+            "We have already received an RSVP under this name. Please contact the family by phone if you would like to update your guest count.",
         },
         { status: 409 }
       );
@@ -207,7 +208,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         saved: true,
-        storage: "local-file",
         rsvp: {
           id: record.id,
           guestName: record.guestName,
@@ -218,11 +218,12 @@ export async function POST(req: NextRequest) {
       },
       { status: 201 }
     );
-  } catch {
+  } catch (err) {
+    console.error("[rsvp] Local persistence unavailable:", err);
     return NextResponse.json(
       {
-        error:
-          "Persistent RSVP storage is not configured in this deployment environment (set RSVP_WEBHOOK_URL or run on a writable server). Please RSVP via the family phone numbers listed below.",
+        saved: false,
+        fallback: "direct-contact",
       },
       { status: 503 }
     );

@@ -116,7 +116,7 @@ export function WeddingExperience() {
         <PhotoGallery />
         <VenueSection />
         <RSVPForm />
-        <WeddingFooter />
+        <WeddingFooter onReplayEnvelope={() => setEnvelopeOpened(false)} />
       </main>
     </PageTransition>
   );
